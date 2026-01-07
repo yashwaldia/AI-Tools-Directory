@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tool {
+  id               Int       @id @default(autoincrement()) @map("tool_id")
+  toolName         String    @unique @map("tool_name") @db.VarChar(255)
+  slug             String    @unique @db.VarChar(255)
+  
+  descriptionShort String    @map("description_short") @db.Text
+  descriptionLong  String?   @map("description_long") @db.Text
+  websiteUrl       String    @map("website_url") @db.VarChar(500)
+  logoUrl          String?   @map("logo_url") @db.VarChar(500)
+  
+  pricingModel     String    @map("pricing_model") @db.VarChar(50)
+  currentPriceUsd  Decimal?  @map("current_price_usd") @db.Decimal(10, 2)
+  priceCurrency    String    @default("USD") @map("price_currency") @db.VarChar(3)
+  priceUpdatedAt   DateTime? @map("price_updated_at")
+  
+  features         Json?     @db.JsonB
+  integrations     Json?     @db.JsonB
+  targetAudience   String?   @map("target_audience") @db.Text
+  
+  overallRating    Decimal?  @map("overall_rating") @db.Decimal(3, 2)
+  totalReviews     Int?      @default(0) @map("total_reviews")
+  ratingSource     String?   @map("rating_source") @db.VarChar(50)
+  ratingUpdatedAt  DateTime? @map("rating_updated_at")
+  
+  categoryId       Int?      @map("category_id")
+  category         Category? @relation(fields: [categoryId], references: [id])
+  
+  metaDescription  String?   @map("meta_description") @db.VarChar(160)
+  metaKeywords     String?   @map("meta_keywords") @db.Text
+  
+  status           String    @default("active") @db.VarChar(20)
+  
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  
+  reviews          Review[]
+  comparisons1     Comparison[] @relation("Tool1")
+  comparisons2     Comparison[] @relation("Tool2")
+  
+  @@map("tools")
+  @@index([categoryId])
+  @@index([status])
+  @@index([slug])
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  description String   @db.Text
+  icon        String?  @db.VarChar(50)
+  
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  
+  tools       Tool[]
+  
+  @@map("categories")
+}
+
+model Review {
+  id              Int      @id @default(autoincrement()) @map("review_id")
+  toolId          Int      @map("tool_id")
+  tool            Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  
+  rating          Decimal  @db.Decimal(3, 2)
+  reviewText      String   @map("review_text") @db.Text
+  authorName      String?  @map("author_name") @db.VarChar(100)
+  authorEmail     String?  @map("author_email") @db.VarChar(255)
+  
+  prosMentioned   Json?    @map("pros_mentioned") @db.JsonB
+  consMentioned   Json?    @map("cons_mentioned") @db.JsonB
+  
+  helpfulCount    Int      @default(0) @map("helpful_count")
+  status          String   @default("pending") @db.VarChar(20)
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  
+  @@map("user_ratings")
+  @@index([toolId])
+  @@index([status])
+}
+
+model Comparison {
+  id              Int      @id @default(autoincrement()) @map("comparison_id")
+  
+  tool1Id         Int      @map("tool_1_id")
+  tool1           Tool     @relation("Tool1", fields: [tool1Id], references: [id])
+  
+  tool2Id         Int      @map("tool_2_id")
+  tool2           Tool     @relation("Tool2", fields: [tool2Id], references: [id])
+  
+  slug            String   @unique @map("comparison_slug") @db.VarChar(255)
+  h1Title         String   @map("h1_title") @db.VarChar(255)
+  metaDescription String   @map("meta_description") @db.VarChar(160)
+  
+  comparisonData  Json?    @map("comparison_matrix") @db.JsonB
+  content         String?  @db.Text
+  
+  viewsCount      Int      @default(0) @map("views_count")
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  
+  @@map("comparison_pages")
+  @@index([tool1Id])
+  @@index([tool2Id])
+  @@index([slug])
+}
