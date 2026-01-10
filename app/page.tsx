@@ -2,13 +2,13 @@ import { prisma } from '@/lib/db'
 import { Hero } from '@/components/sections/Hero'
 import { FeaturedTools } from '@/components/sections/FeaturedTools'
 import { CategoriesGrid } from '@/components/sections/CategoriesGrid'
-import { Header } from '@/components/layout/Header'
-import { Footer } from '@/components/layout/Footer'
+
 
 export default async function HomePage() {
   // Fetch featured tools (top 8 by rating)
-  const featuredTools = await prisma.tool.findMany({
+  const featuredToolsRaw = await prisma.tool.findMany({
     where: {
+      status: 'active',
       overallRating: {
         gte: 4.0
       }
@@ -22,22 +22,37 @@ export default async function HomePage() {
     take: 8
   })
 
-  // Fetch all categories
+
+  // Convert Decimal fields to numbers (required for Client Components)
+  const featuredTools = featuredToolsRaw.map(tool => ({
+    ...tool,
+    currentPriceUsd: tool.currentPriceUsd ? Number(tool.currentPriceUsd) : null,
+    overallRating: tool.overallRating ? Number(tool.overallRating) : null,
+  }))
+
+
+  // Fetch categories with tool count
   const categories = await prisma.category.findMany({
+    include: {
+      _count: {
+        select: { 
+          tools: {
+            where: { status: 'active' }
+          } 
+        }
+      }
+    },
     orderBy: {
       name: 'asc'
     }
   })
 
+
   return (
     <>
-      <Header />
-      <main>
-        <Hero />
-        <FeaturedTools tools={featuredTools} />
-        <CategoriesGrid categories={categories} />
-      </main>
-      <Footer />
+      <Hero />
+      <FeaturedTools tools={featuredTools} />
+      <CategoriesGrid categories={categories} showViewAll={true} maxItems={8} />
     </>
   )
 }

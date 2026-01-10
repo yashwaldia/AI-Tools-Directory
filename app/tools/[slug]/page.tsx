@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { prisma } from '@/lib/db'
-import { Header } from '@/components/layout/Header'
+// import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -11,9 +11,11 @@ import { RatingStars } from '@/components/tools/RatingStars'
 import { ExternalLink, ArrowLeft } from 'lucide-react'
 import { formatPrice, formatRelativeTime } from '@/lib/utils'
 
+
 interface ToolDetailPageProps {
   params: { slug: string }
 }
+
 
 // Generate metadata for SEO
 export async function generateMetadata({ params }: ToolDetailPageProps): Promise<Metadata> {
@@ -29,12 +31,14 @@ export async function generateMetadata({ params }: ToolDetailPageProps): Promise
     }
   })
 
+
   if (!tool) {
     return {
       title: 'Tool Not Found',
       description: 'The requested AI tool could not be found.'
     }
   }
+
 
   return {
     title: `${tool.toolName} - AI Tool Review & Pricing | AI Tools Directory`,
@@ -54,11 +58,13 @@ export async function generateMetadata({ params }: ToolDetailPageProps): Promise
   }
 }
 
+
 export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
   const { slug } = await params
 
+
   // Fetch tool with category and reviews
-  const tool = await prisma.tool.findUnique({
+  const toolRaw = await prisma.tool.findUnique({
     where: { slug },
     include: {
       category: true,
@@ -70,9 +76,22 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
     }
   })
 
-  if (!tool) {
+
+  if (!toolRaw) {
     notFound()
   }
+
+  // Convert Decimal fields to numbers
+  const tool = {
+    ...toolRaw,
+    currentPriceUsd: toolRaw.currentPriceUsd ? Number(toolRaw.currentPriceUsd) : null,
+    overallRating: toolRaw.overallRating ? Number(toolRaw.overallRating) : null,
+    reviews: toolRaw.reviews.map(review => ({
+      ...review,
+      rating: Number(review.rating)
+    }))
+  }
+
 
   // Prepare structured data for SEO
   const structuredData = {
@@ -84,14 +103,14 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
     url: tool.websiteUrl,
     offers: {
       '@type': 'Offer',
-      price: tool.currentPriceUsd ? Number(tool.currentPriceUsd) : 0,
+      price: tool.currentPriceUsd || 0,
       priceCurrency: tool.priceCurrency || 'USD',
       availability: 'https://schema.org/InStock',
     },
     ...(tool.overallRating && {
       aggregateRating: {
         '@type': 'AggregateRating',
-        ratingValue: Number(tool.overallRating),
+        ratingValue: tool.overallRating,
         reviewCount: tool.totalReviews || 0,
         bestRating: 5,
         worstRating: 1,
@@ -99,15 +118,17 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
     })
   }
 
+
   return (
     <>
-      <Header />
+      {/* <Header /> */}
       
       {/* Structured Data for SEO */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
+
 
       <main className="min-h-screen py-12">
         <div className="container mx-auto max-w-7xl px-4">
@@ -118,6 +139,7 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
               Back to Tools
             </Link>
           </Button>
+
 
           <div className="grid gap-8 lg:grid-cols-3">
             {/* Main Content */}
@@ -140,11 +162,12 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
                   </div>
                 </div>
 
+
                 {/* Meta Info */}
                 <div className="flex flex-wrap items-center gap-4">
                   {tool.overallRating && (
                     <RatingStars
-                      rating={Number(tool.overallRating)}
+                      rating={tool.overallRating}
                       totalReviews={tool.totalReviews || 0}
                     />
                   )}
@@ -160,6 +183,7 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
                 </div>
               </div>
 
+
               {/* Description */}
               {tool.descriptionLong && (
                 <Card className="mb-8">
@@ -169,6 +193,7 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
                   </CardContent>
                 </Card>
               )}
+
 
               {/* Features */}
               {tool.features && Array.isArray(tool.features) && tool.features.length > 0 && (
@@ -187,6 +212,7 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
                 </Card>
               )}
 
+
               {/* Reviews */}
               {tool.reviews.length > 0 && (
                 <Card>
@@ -197,7 +223,7 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
                         <div key={review.id} className="border-b pb-4 last:border-0 last:pb-0">
                           <div className="mb-2 flex items-center gap-2">
                             <RatingStars
-                              rating={Number(review.rating)}
+                              rating={review.rating}
                               showNumber={false}
                               size="sm"
                             />
@@ -214,6 +240,7 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
               )}
             </div>
 
+
             {/* Sidebar */}
             <div className="lg:col-span-1">
               <Card className="sticky top-24">
@@ -223,9 +250,9 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
                     <h3 className="mb-2 text-sm font-medium text-muted-foreground">
                       Pricing
                     </h3>
-                    {tool.currentPriceUsd && Number(tool.currentPriceUsd) > 0 ? (
+                    {tool.currentPriceUsd && tool.currentPriceUsd > 0 ? (
                       <div className="text-3xl font-bold">
-                        {formatPrice(Number(tool.currentPriceUsd))}
+                        {formatPrice(tool.currentPriceUsd)}
                         <span className="text-base font-normal text-muted-foreground">
                           /month
                         </span>
@@ -234,6 +261,7 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
                       <div className="text-3xl font-bold">Free</div>
                     )}
                   </div>
+
 
                   {/* CTA Buttons */}
                   <div className="space-y-3">
@@ -253,6 +281,7 @@ export default async function ToolDetailPage({ params }: ToolDetailPageProps) {
                       </Link>
                     </Button>
                   </div>
+
 
                   {/* Additional Info */}
                   <div className="mt-6 space-y-4 border-t pt-6 text-sm">

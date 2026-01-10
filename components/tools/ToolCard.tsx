@@ -1,25 +1,42 @@
+'use client'
+
 import Link from 'next/link'
+import Image from 'next/image'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Star, ExternalLink } from 'lucide-react'
-import { ToolWithCategory } from '@/types'
+import { ToolWithCategorySerialized } from '@/types'
 import { formatPrice, truncate } from '@/lib/utils'
+import { useState } from 'react'
 
 interface ToolCardProps {
-  tool: ToolWithCategory
+  tool: ToolWithCategorySerialized
 }
 
 export function ToolCard({ tool }: ToolCardProps) {
+  const [imageError, setImageError] = useState(false)
+
   return (
     <Card className="group h-full transition-all duration-200 hover:shadow-lg hover:-translate-y-1">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
-          {/* Tool Logo/Icon */}
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <span className="text-xl font-bold">
-              {tool.toolName.charAt(0).toUpperCase()}
-            </span>
+          {/* Tool Logo/Icon - UPDATED TO USE IMAGE */}
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary overflow-hidden">
+            {tool.logoUrl && !imageError ? (
+              <Image
+                src={tool.logoUrl}
+                alt={`${tool.toolName} logo`}
+                fill
+                className="object-contain p-1"
+                sizes="48px"
+                onError={() => setImageError(true)}
+              />
+            ) : (
+              <span className="text-xl font-bold">
+                {tool.toolName.charAt(0).toUpperCase()}
+              </span>
+            )}
           </div>
 
           {/* Rating */}

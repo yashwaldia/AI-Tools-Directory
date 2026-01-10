@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ToolGrid } from '@/components/tools/ToolGrid'
-import { ToolWithCategory } from '@/types'
+import { ToolWithCategorySerialized } from '@/types'
 import { ArrowRight } from 'lucide-react'
 
 interface FeaturedToolsProps {
-  tools: ToolWithCategory[]
+  tools: ToolWithCategorySerialized[]
 }
+
 
 export function FeaturedTools({ tools }: FeaturedToolsProps) {
   return (

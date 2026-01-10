@@ -1,0 +1,91 @@
+.
+├── app
+│   ├── compare
+│   │   └── [slug]
+│   │       └── page.tsx
+│   ├── error.tsx
+│   ├── favicon.ico
+│   ├── generated
+│   │   └── prisma
+│   │       ├── browser.ts
+│   │       ├── client.ts
+│   │       ├── commonInputTypes.ts
+│   │       ├── enums.ts
+│   │       ├── internal
+│   │       │   ├── class.ts
+│   │       │   ├── prismaNamespace.ts
+│   │       │   └── prismaNamespaceBrowser.ts
+│   │       ├── models
+│   │       └── models.ts
+│   ├── globals.css
+│   ├── layout.tsx
+│   ├── loading.tsx
+│   ├── not-found.tsx
+│   ├── page.tsx
+│   ├── robots.ts
+│   ├── sitemap.ts
+│   └── tools
+│       ├── [slug]
+│       │   ├── loading.tsx
+│       │   └── page.tsx
+│       ├── error.tsx
+│       └── page.tsx
+├── components
+│   ├── layout
+│   │   ├── Footer.tsx
+│   │   └── Header.tsx
+│   ├── sections
+│   │   ├── CategoriesGrid.tsx
+│   │   ├── FeaturedTools.tsx
+│   │   └── Hero.tsx
+│   ├── tools
+│   │   ├── CategoryChip.tsx
+│   │   ├── RatingStars.tsx
+│   │   ├── SearchBar.tsx
+│   │   ├── ToolCard.tsx
+│   │   └── ToolGrid.tsx
+│   └── ui
+│       ├── badge.tsx
+│       ├── button.tsx
+│       ├── card.tsx
+│       ├── dialog.tsx
+│       ├── dropdown-menu.tsx
+│       ├── input.tsx
+│       ├── separator.tsx
+│       ├── skeleton.tsx
+│       ├── table.tsx
+│       └── tabs.tsx
+├── components.json
+├── docker-compose.yml
+├── eslint.config.mjs
+├── lib
+│   ├── db.ts
+│   └── utils.ts
+├── next-env.d.ts
+├── next.config.ts
+├── package-lock.json
+├── package.json
+├── postcss.config.mjs
+├── prisma
+│   ├── migrations
+│   │   ├── 20260107111101_init
+│   │   │   └── migration.sql
+│   │   └── migration_lock.toml
+│   ├── schema.prisma
+│   └── seed.ts
+├── project-structure.txt
+├── public
+│   ├── file.svg
+│   ├── globe.svg
+│   ├── images
+│   ├── next.svg
+│   ├── vercel.svg
+│   └── window.svg
+├── README.md
+├── src
+│   └── app
+├── tsconfig.json
+└── types
+    └── index.ts
+
+24 directories, 65 files

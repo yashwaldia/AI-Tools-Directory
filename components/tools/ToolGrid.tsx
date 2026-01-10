@@ -1,10 +1,11 @@
-import { ToolWithCategory } from '@/types'
+import { ToolWithCategorySerialized } from '@/types'
 import { ToolCard } from './ToolCard'
 
 interface ToolGridProps {
-  tools: ToolWithCategory[]
+  tools: ToolWithCategorySerialized[]
   emptyMessage?: string
 }
+
 
 export function ToolGrid({ tools, emptyMessage = 'No tools found.' }: ToolGridProps) {
   if (tools.length === 0) {

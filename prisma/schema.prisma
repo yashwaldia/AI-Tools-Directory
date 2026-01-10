@@ -1,57 +1,87 @@
+// prisma/schema.prisma
+
 generator client {
   provider = "prisma-client-js"
+  // Enable preview features for better performance
+  previewFeatures = ["fullTextSearch", "fullTextIndex"]
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  // Neon PostgreSQL supports connection pooling
+  directUrl = env("DATABASE_URL")
 }
 
+// ============================================================================
+// TOOL MODEL - Core product information
+// ============================================================================
 model Tool {
   id               Int       @id @default(autoincrement()) @map("tool_id")
   toolName         String    @unique @map("tool_name") @db.VarChar(255)
   slug             String    @unique @db.VarChar(255)
   
+  // Descriptions
   descriptionShort String    @map("description_short") @db.Text
   descriptionLong  String?   @map("description_long") @db.Text
   websiteUrl       String    @map("website_url") @db.VarChar(500)
   logoUrl          String?   @map("logo_url") @db.VarChar(500)
   
+  // Pricing
   pricingModel     String    @map("pricing_model") @db.VarChar(50)
   currentPriceUsd  Decimal?  @map("current_price_usd") @db.Decimal(10, 2)
   priceCurrency    String    @default("USD") @map("price_currency") @db.VarChar(3)
   priceUpdatedAt   DateTime? @map("price_updated_at")
   
+  // Features & Integrations (JSONB for PostgreSQL)
   features         Json?     @db.JsonB
   integrations     Json?     @db.JsonB
   targetAudience   String?   @map("target_audience") @db.Text
   
+  // Ratings
   overallRating    Decimal?  @map("overall_rating") @db.Decimal(3, 2)
   totalReviews     Int?      @default(0) @map("total_reviews")
   ratingSource     String?   @map("rating_source") @db.VarChar(50)
   ratingUpdatedAt  DateTime? @map("rating_updated_at")
   
+  // Category relationship
   categoryId       Int?      @map("category_id")
   category         Category? @relation(fields: [categoryId], references: [id])
   
+  // SEO metadata
   metaDescription  String?   @map("meta_description") @db.VarChar(160)
   metaKeywords     String?   @map("meta_keywords") @db.Text
   
+  // Status
   status           String    @default("active") @db.VarChar(20)
   
+  // Timestamps
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")
   
+  // Relations
   reviews          Review[]
   comparisons1     Comparison[] @relation("Tool1")
   comparisons2     Comparison[] @relation("Tool2")
   
   @@map("tools")
+  
+  // Single column indexes (fast lookups)
   @@index([categoryId])
   @@index([status])
   @@index([slug])
+  @@index([createdAt(sort: Desc)]) // NEW: For sorting by newest
+  @@index([overallRating(sort: Desc)]) // NEW: For sorting by rating
+  
+  // Composite indexes for common queries (2026 best practice)
+  @@index([status, categoryId]) // NEW: Filter active tools by category
+  @@index([status, createdAt(sort: Desc)]) // NEW: Recent active tools
+  @@index([status, overallRating(sort: Desc)]) // NEW: Top rated active tools
 }
 
+// ============================================================================
+// CATEGORY MODEL - Tool categorization
+// ============================================================================
 model Category {
   id          Int      @id @default(autoincrement())
   name        String   @unique @db.VarChar(100)
@@ -65,8 +95,12 @@ model Category {
   tools       Tool[]
   
   @@map("categories")
+  @@index([slug]) // NEW: Fast slug lookups
 }
 
+// ============================================================================
+// REVIEW MODEL - User ratings and feedback
+// ============================================================================
 model Review {
   id              Int      @id @default(autoincrement()) @map("review_id")
   toolId          Int      @map("tool_id")
@@ -87,33 +121,52 @@ model Review {
   updatedAt       DateTime @updatedAt @map("updated_at")
   
   @@map("user_ratings")
+  
+  // Indexes
   @@index([toolId])
   @@index([status])
+  @@index([createdAt(sort: Desc)]) // NEW: For recent reviews
+  @@index([toolId, status]) // NEW: Filter approved reviews per tool
+  @@index([toolId, createdAt(sort: Desc)]) // NEW: Recent reviews per tool
 }
 
+// ============================================================================
+// COMPARISON MODEL - Tool comparison pages (SEO gold mine!)
+// ============================================================================
 model Comparison {
   id              Int      @id @default(autoincrement()) @map("comparison_id")
   
+  // Tools being compared
   tool1Id         Int      @map("tool_1_id")
-  tool1           Tool     @relation("Tool1", fields: [tool1Id], references: [id])
+  tool1           Tool     @relation("Tool1", fields: [tool1Id], references: [id], onDelete: Cascade)
   
   tool2Id         Int      @map("tool_2_id")
-  tool2           Tool     @relation("Tool2", fields: [tool2Id], references: [id])
+  tool2           Tool     @relation("Tool2", fields: [tool2Id], references: [id], onDelete: Cascade)
   
+  // SEO fields
   slug            String   @unique @map("comparison_slug") @db.VarChar(255)
   h1Title         String   @map("h1_title") @db.VarChar(255)
   metaDescription String   @map("meta_description") @db.VarChar(160)
   
+  // Comparison content
   comparisonData  Json?    @map("comparison_matrix") @db.JsonB
   content         String?  @db.Text
   
+  // Analytics
   viewsCount      Int      @default(0) @map("views_count")
   
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
   
   @@map("comparison_pages")
+  
+  // Indexes
   @@index([tool1Id])
   @@index([tool2Id])
   @@index([slug])
+  @@index([viewsCount(sort: Desc)]) // NEW: For popular comparisons
+  @@index([createdAt(sort: Desc)]) // NEW: For recent comparisons
+  
+  // Composite indexes
+  @@index([tool1Id, tool2Id]) // NEW: Unique comparison lookup
 }
